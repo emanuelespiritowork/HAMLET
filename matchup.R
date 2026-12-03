@@ -4,6 +4,27 @@
 #Year: 2025
 #Purpose: create matchup between hypstar station and satellite data
 
+#merge_already_downloaded ----
+merge_already_downloaded <- function(output_directory = "//10.0.1.243/nr_working/emanuele/Progetto_JSIT/Results/csv/",
+                                     pattern){
+  list_of_files <- list.files(path = output_directory, pattern = pattern, full.names = T)
+  dates_file <- lapply(tools::file_path_sans_ext(basename(list_of_files)),
+                       function(x){return(data.frame(start_date = as.Date(strsplit(x,"_")[[1]][[5]]),
+                                                     end_date = as.Date(strsplit(x,"_")[[1]][[7]]),
+                                                     file_path = paste0(output_directory,x,".csv")))}) |>
+    tidytable::bind_rows()
+  end_dates <- dates_file |> tidytable::select(end_date, file_path) |> tidytable::rename(begin = file_path)
+  start_dates <- dates_file |> tidytable::select(start_date, file_path) |> tidytable::rename(end = file_path)
+  
+  #merge one per call -> the merge will be a contiguous merge or an overlap merge. We first check for all contiguous merge 
+  #and then we go over overlap merge
+  
+  #check all contiguous
+  
+  
+  #recursive call (end up with a change and then change again until all merges have ended)
+}
+
 #search_for_already_downloaded ----
 search_for_already_downloaded <- function(date_start,
                                           date_end,
@@ -12,9 +33,10 @@ search_for_already_downloaded <- function(date_start,
   list_of_files <- list.files(path = output_directory, pattern = pattern, full.names = T)
   
   if(!identical(list_of_files,character(0))){
+    #check if there is a single file covering the needed period
     dates_file <- lapply(tools::file_path_sans_ext(basename(list_of_files)),
-                    function(x){return(data.frame(start_date = as.Date(strsplit(x,"_")[[1]][[4]]),
-                                                  end_date = as.Date(strsplit(x,"_")[[1]][[6]]),
+                    function(x){return(data.frame(start_date = as.Date(strsplit(x,"_")[[1]][[5]]),
+                                                  end_date = as.Date(strsplit(x,"_")[[1]][[7]]),
                                                   file_path = paste0(output_directory,x,".csv")))}) |>
       tidytable::bind_rows() |>
       tidytable::mutate(search_start = as.Date(date_start), search_end = as.Date(date_end)) |>
